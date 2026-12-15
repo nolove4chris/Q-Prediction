@@ -86,3 +86,36 @@
  #ai .speech{font-size:12px}
 }
 #ai .moreReply{width:100%;background:#e0efff;color:#1255a3;padding:5px;font-size:12px;border-radius:0 0 15px 15px}
+#ai .speech{z-index:3}
+#ai .speech.reply{pointer-events:auto}
+#ai .closeReply{z-index:2;right:0;top:0;width:44px;height:44px;background:transparent;touch-action:manipulation}
+.answerBody:before{min-height:23px}
+.cels,.hopper,.curtainFold{position:absolute;inset:0;pointer-events:none;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+[data-time=day] .cels{background:url(plate.png) center/100% 100%;clip-path:ellipse(11% 9.7% at 24.5% 52.5%)}
+[data-time=day] .hopper{background:url(qua.png) left top/200% auto;transform-origin:24% 61%}
+[data-action=hop] .cels{opacity:1}
+[data-action=hop] .hopper{opacity:1;animation:hop 1.12s both}
+@keyframes hop{
+ 0%,100%{transform:translateY(0)}
+ 16%{transform:translateY(.65%) scale(1.02,.94);animation-timing-function:cubic-bezier(.2,.68,.46,1)}
+ 44%{transform:translateY(-11%) rotate(-6deg);animation-timing-function:cubic-bezier(.5,0,.8,.4)}
+ 72%{transform:translateY(.5%) scale(1.03,.94)}
+ 86%{transform:translateY(-1.5%) rotate(2deg)}
+}
+}
+.hopper{clip-path:polygon(17.083% 50.602%,17.500% 48.193%,18.958% 45.783%,21.458% 43.855%,24.167% 43.614%,27.708% 44.337%,30.417% 46.265%,32.083% 48.675%,33.125% 49.157%,33.333% 51.325%,32.292% 52.771%,31.875% 54.940%,33.958% 56.145%,34.167% 57.590%,32.917% 58.072%,30.625% 57.108%,28.542% 57.831%,27.708% 59.277%,26.042% 59.518%,25.417% 58.795%,24.375% 59.759%,22.917% 59.036%,22.500% 58.554%,21.667% 60.723%,20.417% 61.687%,18.958% 61.687%,18.542% 60.723%,18.750% 59.518%,20.208% 57.590%,19.583% 56.627%,17.083% 56.386%,16.042% 55.422%,14.583% 52.048%,14.792% 50.843%)}
+@media(prefers-reduced-motion:no-preference){
+[data-time=morning] .cels,[data-time=morning] .curtainFold{background:url(dawn.png) 0 0/200% 200%}
+[data-time=morning] .curtainFold{clip-path:polygon(0 0,36% 0,35% 30%,24% 47%,0 51%);animation:curtainFrames 7.7s steps(1) infinite,curtainLight 7.7s ease-in-out infinite}
+@keyframes curtainFrames{0%,78%{background-position:0 0}36%,70%{background-position:100% 0}43%,60%{background-position:0 100%}51%{background-position:100% 100%}}
+@keyframes curtainLight{0%,25%,86%,100%{opacity:0}40%,70%{opacity:.95}}
+[data-time=morning] .cels{clip-path:polygon(80% 7%,100% 7%,100% 60%,85% 58%,79% 43%,83% 31%)}
+[data-action=rest] .cels{animation:lowerFeet 3.2s steps(1) both,celFade 3.2s ease both}
+@keyframes lowerFeet{0%,90%{background-position:0 0}10%,83%{background-position:100% 0}17%,75%{background-position:0 100%}25%{background-position:100% 100%}}
+[data-time=night] .cels{background:url(tuck.png) 0 0/200% 200%;clip-path:polygon(36% 0,100% 0,100% 100%,0 100%,0 65%,34% 40%)}
+[data-action=tuck] .cels{animation:brush 2.3s steps(1) both,celFade 2.3s ease both}
+@keyframes brush{0%,86%{background-position:0 0}16%{background-position:100% 0}28%,72%{background-position:0 100%}42%{background-position:100% 100%}}
+@keyframes celFade{0%,100%{opacity:0}6%,94%{opacity:1}}
+[data-action=tuck] .leftKeys,[data-action=tuck] .rightKeys{visibility:hidden}
+}

@@ -114,4 +114,4 @@ function completed(){
 function settle(i){let b=B[i];if(b.p!=null)return;b.p=b.s===M[i][4]?pay(i,b.s,b.a):0;tab=1;save();show(i,b.p?2:3,b.p?'예측이 딱 맞았어! 축하해 ✨':'이번엔 아쉽네. 틀려도 괜찮아!','지급 '+fmt(b.p)+' · 순손익 '+fmt(b.p-b.a)+'<button class=primary onclick="pop.close()">정산 내역 보기</button>')}
 render()
 </script>
-<link rel="stylesheet" href="chat.css?v=6"><script src="qa.js?v=6"></script></html>
+<link rel="stylesheet" href="chat.css?v=8"><script src="qa.js?v=8"></script></html>

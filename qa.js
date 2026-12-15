@@ -481,13 +481,37 @@ function saySomething(){
 for(const event of ['input','focusin','focusout','pointerdown','keydown','wheel'])ai.addEventListener(event,waitForIdle,{passive:true})
 log.addEventListener('scroll',waitForIdle,{passive:true})
 welcome()
+const cels=create('div','','cels'),hopper=create('div','','hopper'),fold=create('div','','curtainFold')
+frame.insertBefore(cels,speech)
+frame.insertBefore(hopper,speech)
+frame.insertBefore(fold,speech)
+let cue,finishCue
+function cancelCue(){
+ clearTimeout(cue);clearTimeout(finishCue)
+ delete frame.dataset.action
+}
+function cueScene(index){
+ cancelCue()
+ if(index===2||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const [action,length]=[['rest',3200],['hop',1120],null,['tuck',2300]][index]
+ function start(){
+  frame.dataset.action=action
+  finishCue=setTimeout(()=>delete frame.dataset.action,length)
+ }
+ cue=setTimeout(()=>{
+  start()
+  if(index!==3)cue=setTimeout(start,index===1?18000:12000+Math.random()*3000)
+ },5500+Math.random()*(index===1?1800:4200))
+}
+
 function setScene(index){
+ cueScene(index)
  periodIndex=index
  frame.dataset.time=['morning','day','evening','night'][index]
  frame.setAttribute('aria-label',['아침 침대에서 노트북을 쓰는 큐아','오퍼레이팅 룸에서 일하는 큐아','노을 진 카페에서 커피를 마시는 큐아','별이 빛나는 밤 책상 앞의 큐아'][index])
 }
 function runScenes(){
- clearInterval(changeTimer);stopChatter()
+ clearInterval(changeTimer);stopChatter();cancelCue()
  if(!ai.open||document.hidden)return
  const h=new Date().getHours()
  setScene(h<6||h>=21?3:h<11?0:h<17?1:2)
