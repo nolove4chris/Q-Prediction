@@ -55,7 +55,7 @@ nav b{display:grid;place-items:center;height:32px;margin-bottom:3px}
 </style>
 <header><span><svg width="30" height="31" viewBox="0 0 34 34" style="vertical-align:middle"><path d="M16 30 4 22V10L17 4 30 12V24" stroke="#26c1d3" fill="none" stroke-width="7"/><path d="M6 9L17 4 25 9M14 17L30 26M10 24L22 32" stroke="#084aa7" stroke-width="6" fill="none"/></svg> Q Predict</span><small>DEMO</small></header>
 <main></main><nav></nav><dialog id="pop"></dialog>
-<dialog id="ai"><header><button onclick="ai.close()">‹ 뒤로</button>큐아 AI<button onclick="welcome()">새 대화</button></header><div class="scene"><div class="stage"><span class="eye"></span><span class="leftKeys"></span><span class="rightKeys"></span></div></div><div id="log"></div><form><input placeholder="큐아에게 물어보기" required maxlength="220"><button>↑</button></form></dialog>
+<dialog id="ai"><header><button onclick="ai.close()">‹ 뒤로</button>큐아 AI<button onclick="welcome()">새 대화</button></header><div class="scene"><div class="stage"><span class="eye"></span><span class="leftKeys"></span><span class="rightKeys"></span></div></div><div id="log"></div><form><input aria-label="큐아에게 질문" placeholder="큐아에게 물어보기" required maxlength="220"><button aria-label="질문 보내기">↑</button></form></dialog>
 <script>
 const $=s=>document.querySelector(s),pop=$('#pop'),ai=$('#ai'),log=$('#log'),fmt=n=>n.toLocaleString('ko-KR')+' MQP',art=i=>'<span class="art" style="--x:'+i*100/3+'%"></span>'
 const cats=['전체','크립토','스포츠','이벤트'],M=[[1,'오늘 비트코인 종가는 10만 달러 이상일까요?',60000,40000,0,'오늘 18:00','UTC 기준 BTC/USDT 일봉 종가'],[2,'한국이 내일 일본과의 축구 경기에서 승리할까요?',31500,18500,1,'내일 20:00','정규 시간 기준'],[3,'내일 서울의 최고 기온이 25도를 넘을까요?',8400,11600,0,'오늘 23:00','서울 관측소 일 최고 기온'],[1,'이번 주 이더리움은 양봉으로 마감할까요?',12500,12500,1,'일요일 19:00','UTC 기준 ETH/USDT 주봉']]
@@ -114,18 +114,4 @@ function completed(){
 function settle(i){let b=B[i];if(b.p!=null)return;b.p=b.s===M[i][4]?pay(i,b.s,b.a):0;tab=1;save();show(i,b.p?2:3,b.p?'예측이 딱 맞았어! 축하해 ✨':'이번엔 아쉽네. 틀려도 괜찮아!','지급 '+fmt(b.p)+' · 순손익 '+fmt(b.p-b.a)+'<button class=primary onclick="pop.close()">정산 내역 보기</button>')}
 render()
 </script>
-<script>
-function welcome(){log.innerHTML='<article>안녕, 큐아야! 시세와 뉴스 검색을 도와줄게. 질문은 외부 조회에 쓰여. 개인정보는 빼줘.</article>';for(let q of ['오늘 비트코인 시세는?','한일전 축구','경제 뉴스']){let b=document.createElement('button');b.textContent=q;b.onclick=()=>ask(q);log.append(b)}}
-welcome()
-$('form').onsubmit=e=>{e.preventDefault();ask($('form input').value)}
-async function ask(q){
- let el=document.createElement('article');el.textContent=q+' · 검색 중';log.append(el);log.scrollTop=log.scrollHeight;ai.classList.add('busy');$('form').reset()
- try{
- let coin=/BTC|비트/i.test(q)?'BTC':/ETH|이더/i.test(q)?'ETH':''
- let url='https://news.google.com/search?hl=ko&gl=KR&ceid=KR:ko&q='+encodeURIComponent(q)
- if(coin){url='https://api.upbit.com/v1/ticker?markets=KRW-'+coin;let [d]=await(await fetch(url)).json();el.textContent=coin+' · '+d.trade_price.toLocaleString()+'원\n전일 대비 '+(d.signed_change_rate*100).toFixed(2)+'%\n고가 '+d.high_price+' · 저가 '+d.low_price+'\n24시간 거래량 '+Math.round(d.acc_trade_volume_24h)+' '+coin+'\n'+new Date(d.trade_timestamp).toLocaleString();url='https://upbit.com/exchange?code=CRIX.UPBIT.KRW-'+coin}
- else if(location.protocol==='file:'){el.textContent='기사 검색은 아래 링크에서 확인해 줘.'}
- else{let data=await(await fetch('/ask?q='+encodeURIComponent(q))).json();el.textContent=q+' · 검색 결과';for(let [name,href] of data){let a=document.createElement('a');a.href=href;a.textContent=name;a.target='_blank';el.append(a)}}
- let a=document.createElement('a');a.href=url;a.target='_blank';a.textContent=coin?'업비트 ↗':'Google 뉴스 ↗';el.append(a)
- }catch{el.textContent='지금은 조회할 수 없어. 인터넷 연결을 확인해 줘.'}finally{ai.classList.remove('busy');log.scrollTop=log.scrollHeight}}
-</script></html>
+<link rel="stylesheet" href="chat.css"><script src="qa.js"></script></html>
