@@ -294,24 +294,18 @@ function face(i){
  x.style.backgroundPosition=(i%4*100/3)+'% '+(Math.floor(i/4)*25)+'%'
  return x
 }
-function display(c,f){
- const hour=new Date().getHours(),night=hour<6||hour>=21
- const bg=[0,1,4,2,0,2,5,night?5:3,night?5:hour<11?2:hour<17?0:3,2][c]
- ai.classList.add('talk')
- $('#view').style.backgroundPosition=(bg%2*100)+'% '+Math.floor(bg/2)*50+'%'
- $('#view').replaceChildren(face(f),create('b',groups[c]))
-}
 function toolbar(){
  const bar=create('div','','tools')
  for(let [label,fn] of [['질문 목록',qaMenu],['최근 질문',()=>library('history')],['즐겨찾기',()=>library('fav')],['설정',settings]])bar.append(button(label,fn))
  return bar
 }
 function resetPanel(){
- session++;ai.classList.remove('busy','talk');field.value=''
+ ai.classList.remove('chatting')
  log.replaceChildren();log.scrollTop=0
+
 }
 function welcome(){
- resetPanel();topic=null
+ dismissAnswer();field.value='';resetPanel();topic=null
  let hr=new Date().getHours(),greet=hr<6?'늦은 시간에도 반가워!':hr<11?'좋은 아침이야!':hr<17?'오늘은 뭐가 궁금해?':'오늘 하루 어땠어?'
  log.append(create('h3',(memory.nick?memory.nick+', ':'')+greet),create('small','사전 문답 · 업비트 시세 · 계산기'))
  grid()
@@ -330,7 +324,7 @@ function list(arr){
 function qaMenu(c){
  resetPanel()
  if(typeof c!=='number'){log.append(create('h3','카테고리를 선택해 줘'));grid();return}
- display(c,c);log.append(create('h3',groups[c]+' 질문'))
+ log.append(create('h3',groups[c]+' 질문'))
  let arr=bank.filter(x=>x.c===c).map(x=>x.q)
  if(c===0)arr=['상승률 순위','하락률 순위',...coins.map(x=>x[1]+' 현재가'),...arr]
  list([...new Set(arr)])
@@ -390,40 +384,116 @@ function classify(q){
 function remember(key,q){memory[key]=[q,...memory[key].filter(x=>x!==q)].slice(0,20);persist()}
 async function ask(q){
  q=q.trim()
- if(!q||ai.classList.contains('busy'))return
+ if(!q)return
  let id=++session
  field.blur();field.value=''
- if(!log.querySelector('.mine'))log.replaceChildren()
+ ai.classList.remove('busy');stopChatter();reply.hidden=false;more.hidden=true;replyTools.replaceChildren()
  remember('history',q)
- const item=classify(q),msg=create('div',q,'mine'),box=create('article','최신 시세를 확인하고 있어…')
- log.append(msg,box);log.scrollTop=log.scrollHeight
+ const item=classify(q),box=create('div','최신 시세를 확인하고 있어…','answerText')
+ replyBody.replaceChildren(box);replyBody.scrollTop=0
  let suggestions=[],link
  if(item.code!==undefined){
-  ai.classList.remove('talk');ai.classList.add('busy')
+  ai.classList.add('busy')
   topic=item.code||topic
   try{box.textContent=await quote(item.code,item.k,q)}
   catch{box.textContent='업비트에서 최신 데이터를 확인하지 못했어. 잠시 후 다시 시도하거나 원문을 확인해 줘.'}
   if(id!==session)return
-  ai.classList.remove('busy');display(0,0)
+  ai.classList.remove('busy')
   link=create('a','출처 · 업비트 ↗');link.href='https://upbit.com/exchange?code=CRIX.UPBIT.KRW-'+(item.code||'BTC');link.target='_blank';link.rel='noopener'
   suggestions=[q,item.code==='ETH'?'비트코인은?':'이더리움은?',(topic||'BTC')+' 7일 등락률']
  }else{
-  display(item.c,item.f)
+
   if(item.news){link=create('a','Google 뉴스에서 검색 ↗');link.href='https://news.google.com/search?hl=ko&gl=KR&ceid=KR:ko&q='+encodeURIComponent(q);link.target='_blank';link.rel='noopener'}
   if(item.unknown)remember('miss',q)
   box.textContent=fill(item.a)
   suggestions=item.suggest?.length?item.suggest:item.c===8?['하트','춤춰','안경 써']:bank.filter(x=>x.c===item.c&&x!==item).slice(0,3).map(x=>x.q)
  }
+
  if(link)box.append(link)
  const star=button('',()=>{memory.fav=memory.fav.includes(q)?memory.fav.filter(v=>v!==q):[q,...memory.fav];persist();updateStars()},'star')
- star.dataset.question=q;box.append(star);updateStars()
+ star.dataset.question=q;replyTools.append(star);updateStars()
  const follow=create('div','','follow')
  suggestions.forEach(v=>follow.append(button(v===q?'새로고침':v,()=>ask(v))))
- log.append(follow)
- msg.scrollIntoView({block:'start'})
+ replyTools.append(follow)
+ replyBody.scrollTop=0;checkMore()
+
 }
-function updateStars(){log.querySelectorAll('.star').forEach(b=>b.textContent=memory.fav.includes(b.dataset.question)?'★ 저장됨':'☆ 즐겨찾기')}
-stage.insertAdjacentHTML('afterend','<div id="view"></div>')
+function updateStars(){replyTools.querySelectorAll('.star').forEach(b=>b.textContent=memory.fav.includes(b.dataset.question)?'★ 저장됨':'☆ 즐겨찾기')}
+
 log.before(toolbar())
 $('#ai form').onsubmit=e=>{e.preventDefault();ask(field.value)}
+
+const frame=stage.querySelector('.stage')
+const lines=[
+ '안녕, 난 큐아야. 질문이 있으면 얼마든지 물어봐!',
+ '오늘 비트코인 시세는… 어디 보자…',
+ '오늘 MQX 차트는 어떨까?',
+ '역시 아침에는 모닝커피가 최고야!',
+ '컴퓨터를 더 좋은 걸로 바꿀까…?',
+ '오늘 데일리 체크인 했어?',
+ 'MQP를 모으자 모으자! 화이팅!',
+ '나는 비트코인보다 MQX를 더 좋아해!',
+ '나도 베팅을 한번 해볼까나~',
+ '나는 파란색과 민트색이 제일 좋아!',
+ '민트초코 좋아해??',
+ '큐아는 톡톡 타격감이 좋은 키보드가 좋아',
+ 'MQX로고 너무 이쁘지않아? 내스타일이야!'
+]
+const speech=create('div','','speech')
+speech.setAttribute('aria-hidden','true')
+frame.append(create('div','','sip'),create('div','','atmosphere'),speech)
+let changeTimer,speechTimer,periodIndex=1,bag=[]
+const reply=create('div','','speech reply')
+const replyBody=create('div','','answerBody')
+const replyTools=create('div','','replyTools')
+const closeReply=button('×',dismissAnswer,'closeReply')
+closeReply.setAttribute('aria-label','답변 닫기')
+replyBody.setAttribute('aria-live','polite')
+replyBody.tabIndex=0
+const more=button('아래로 더 보기 ↓',()=>replyBody.scrollBy({top:replyBody.clientHeight*.75,behavior:'smooth'}),'moreReply')
+function checkMore(){more.hidden=replyBody.scrollHeight-replyBody.clientHeight-replyBody.scrollTop<2}
+reply.append(closeReply,replyBody,more)
+replyBody.addEventListener('scroll',checkMore)
+new ResizeObserver(checkMore).observe(replyBody)
+frame.append(reply)
+log.before(replyTools)
+function dismissAnswer(){
+ session++
+ reply.hidden=true;replyTools.replaceChildren()
+ ai.classList.remove('busy')
+ waitForIdle()
+}
+function stopChatter(){
+ clearTimeout(speechTimer)
+ speech.hidden=true
+}
+function waitForIdle(){
+ stopChatter()
+ if(ai.open&&!document.hidden&&reply.hidden)speechTimer=setTimeout(saySomething,4000)
+}
+function saySomething(){
+ if(!ai.open||document.hidden||!reply.hidden||field.value.trim()||ai.querySelector('input:focus,select:focus'))return
+ if(!bag.length)bag=lines.filter(v=>v!==speech.textContent)
+ speech.textContent=bag.splice(Math.floor(Math.random()*bag.length),1)[0]
+ speech.hidden=false
+ speechTimer=setTimeout(waitForIdle,5000)
+}
+for(const event of ['input','focusin','focusout','pointerdown','keydown','wheel'])ai.addEventListener(event,waitForIdle,{passive:true})
+log.addEventListener('scroll',waitForIdle,{passive:true})
 welcome()
+function setScene(index){
+ periodIndex=index
+ frame.dataset.time=['morning','day','evening','night'][index]
+ frame.setAttribute('aria-label',['아침 침대에서 노트북을 쓰는 큐아','오퍼레이팅 룸에서 일하는 큐아','노을 진 카페에서 커피를 마시는 큐아','별이 빛나는 밤 책상 앞의 큐아'][index])
+}
+function runScenes(){
+ clearInterval(changeTimer);stopChatter()
+ if(!ai.open||document.hidden)return
+ const h=new Date().getHours()
+ setScene(h<6||h>=21?3:h<11?0:h<17?1:2)
+ saySomething()
+
+ changeTimer=setInterval(()=>setScene((periodIndex+1)%4),30000)
+}
+new MutationObserver(runScenes).observe(ai,{attributes:true,attributeFilter:['open']})
+document.addEventListener('visibilitychange',runScenes)
