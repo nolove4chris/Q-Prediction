@@ -52,8 +52,26 @@ nav b{display:grid;place-items:center;height:32px;margin-bottom:3px}
 .receipt img{display:block;margin:auto;width:min(29dvh,220px)}
 .receipt strong{font-size:21px;color:#095ce9}
 .receipt .primary{margin:16px 0 3px}
+
+.spot .price{font-size:25px;letter-spacing:-.9px;font-weight:800;margin-top:10px}
+.spot .source{color:#097871;font-weight:700;background:#e5faf6;padding:4px 8px;border-radius:9px;font-size:11px}
+.spot .verify{flex:none;font-size:12px;color:#135ebf}
+.candles{display:block;width:100%;margin:8px auto 13px;font-size:10px;fill:#5a708b;letter-spacing:0}
+.interval{font-size:14px;color:#52698a;margin:4px 0 11px}
+.spot .pick{font-size:16px}
+#progressCount{background:#e4f3ff;color:#095aca;border-radius:16px;padding:4px 10px;font-size:14px}
+.resultActions{position:sticky;bottom:0;background:white;padding:9px 0 4px;box-shadow:0 -8px 12px #ffffffed;z-index:3}
+.resultActions button{margin:0;font-size:15px}
+#skipResults{flex:0 0 36%;color:#425776;background:#edf3fc}
+#skipResults[hidden]{display:none}
+.evidence .art{width:min(15dvh,145px)}
+.evidence .row{border-bottom:1px solid #eef3fa;padding:5px 0;font-size:14px;flex-wrap:wrap}
+.evidence a{display:block;background:#f0f6ff;color:#0656c2;padding:10px;margin:6px 0;text-align:center;font-size:14px}
+.evidence h2{margin:12px 0 3px}
+.spot .badge{font-size:15px}
+@media(max-width:355px){.spot{padding:12px}.spot .badge{font-size:13px}.spot small{font-size:11px}}
 </style>
-<header><span><svg width="30" height="31" viewBox="0 0 34 34" style="vertical-align:middle"><path d="M16 30 4 22V10L17 4 30 12V24" stroke="#26c1d3" fill="none" stroke-width="7"/><path d="M6 9L17 4 25 9M14 17L30 26M10 24L22 32" stroke="#084aa7" stroke-width="6" fill="none"/></svg> Q Predict</span><small>DEMO</small></header>
+<header><span><svg width="30" height="31" viewBox="0 0 34 34" style="vertical-align:middle"><path d="M16 30 4 22V10L17 4 30 12V24" stroke="#26c1d3" fill="none" stroke-width="7"/><path d="M6 9L17 4 25 9M14 17L30 26M10 24L22 32" stroke="#084aa7" stroke-width="6" fill="none"/></svg> Q Predict</span><small>LIVE + DEMO</small></header>
 <main></main><nav></nav><dialog id="pop"></dialog>
 <dialog id="ai"><header><button onclick="ai.close()">‹ 뒤로</button>큐아 AI<button onclick="welcome()">새 대화</button></header><div class="scene"><div class="stage"><span class="eye"></span><span class="leftKeys"></span><span class="rightKeys"></span></div></div><div id="log"></div><form><input aria-label="큐아에게 질문" placeholder="큐아에게 물어보기" required maxlength="220"><button aria-label="질문 보내기">↑</button></form></dialog>
 <script>
@@ -61,10 +79,10 @@ const $=s=>document.querySelector(s),pop=$('#pop'),ai=$('#ai'),log=$('#log'),fmt
 const cats=['전체','크립토','스포츠','이벤트'],M=[[1,'오늘 비트코인 종가는 10만 달러 이상일까요?',60000,40000,0,'오늘 18:00','UTC 기준 BTC/USDT 일봉 종가'],[2,'한국이 내일 일본과의 축구 경기에서 승리할까요?',31500,18500,1,'내일 20:00','정규 시간 기준'],[3,'내일 서울의 최고 기온이 25도를 넘을까요?',8400,11600,0,'오늘 23:00','서울 관측소 일 최고 기온'],[1,'이번 주 이더리움은 양봉으로 마감할까요?',12500,12500,1,'일요일 19:00','UTC 기준 ETH/USDT 주봉']]
 let page=0,cat=0,tab=0,B={},period=0
 try{B=JSON.parse(localStorage.quaRestore||'{}')}catch{}
-const all=()=>Object.values(B),used=()=>all().reduce((v,b)=>v+b.a,0),cash=()=>25000-used()+all().reduce((v,b)=>v+(b.p||0),0),side=s=>s?'NO':'YES'
+const all=()=>Object.values(B),used=()=>all().reduce((v,b)=>v+b.a,0),cash=()=>25000+Live.delta()-used()+all().reduce((v,b)=>v+(b.p||0),0),side=s=>s?'NO':'YES'
 function pay(i,s,a){return a+Math.floor(9*a*M[i][3-s]/(10*(M[i][2+s]+a)))}
 function save(){try{localStorage.quaRestore=JSON.stringify(B)}catch{}pop.close();render()}
-function go(n){if(n===2){ai.showModal();return}page=n;tab=0;render();scrollTo(0,0)}
+function go(n){if(n===2){ai.showModal();return}page=n;tab=n===1?Live.initialTab():0;render();scrollTo(0,0)}
 
 function glyph(body,size=28){
  return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+body+'</svg>'
@@ -81,20 +99,26 @@ function badge(i){
  const sun='<path stroke="#ffad22" stroke-width="3" d="M16 2v2m0 24v2M2 16h2m24 0h2M6 6l2 2m16 16 2 2M6 26l2-2M24 8l2-2"/><circle cx="16" cy="16" r="9" fill="#ffcf48"/><path stroke="#864319" d="M12 15v1m8-1v1m-6 3q2 2 4 0"/>'
  return glyph('<g stroke="none">'+(i===1?ball:i===2?sun:coin)+'</g>',27)
 }
+function signed(n){return (n>0?'+':'')+fmt(n)}
+function demoProof(i){
+ const b=B[i]
+ show(i,b.p?2:3,b.p?'맞혔어! 축하해!':'이번엔 아쉽네. 예상과 달랐어.',
+ '<p>데모 판정 기준 · '+M[i][6]+'</p><b>내 선택 '+side(b.s)+' · 결과 '+side(M[i][4])+'</b><p>참여 '+fmt(b.a)+' · 지급 '+fmt(b.p)+'</p>순손익 '+signed(b.p-b.a))
+}
 function card(i){
 let [c,q,x,y,r,t]=M[i],b=B[i],p=Math.round(x*100/(x+y))
-return '<article><div class=row><b class=badge>'+badge(+i)+cats[c]+'</b><small>'+(b?.p!=null?'정산 완료':t+' 마감')+'</small></div><h2>'+q+'</h2>'+
-(b?'<b>'+side(b.s)+' · '+fmt(b.a)+'</b>'+(b.p!=null?'<p>결과 '+side(r)+' · '+(b.p?'적중':'미적중')+' · 지급 '+fmt(b.p)+'</p>':'<p>적중 시 예상 수령 '+fmt(pay(i,b.s,b.a))+'</p><button onclick="join('+i+','+b.s+')">같은 방향으로 추가 참여</button><button class=primary onclick="settle('+i+')">데모 결과 확인</button>'):
+return '<article><div class=row><b class=badge>'+badge(+i)+cats[c]+' · 데모'+'</b><small>'+(b?.p!=null?'정산 완료':t+' 마감')+'</small></div><h2>'+q+'</h2>'+
+(b?'<b>'+side(b.s)+' · '+fmt(b.a)+'</b>'+(b.p!=null?'<p>결과 '+side(r)+' · '+(b.p?'적중':'미적중')+' · 지급 '+fmt(b.p)+'</p><p>순손익 '+signed(b.p-b.a)+'</p><button onclick="demoProof('+i+')">결과 상세보기</button>':'<p>적중 시 예상 수령 '+fmt(pay(i,b.s,b.a))+'</p><button onclick="join('+i+','+b.s+')">같은 방향으로 추가 참여</button><button class=primary onclick="settle('+i+')">데모 결과 확인</button>'):
 '<small>참여 금액 비율</small><div class=bar style="--pct:'+p+'%"></div><div class=row>'+[0,1].map(s=>'<button class="'+(s?'no':'yes')+'" onclick="join('+i+','+s+')">'+side(s)+' '+(s?100-p:p)+'%<br>예상 '+(1+.9*M[i][3-s]/M[i][2+s]).toFixed(2)+'배</button>').join('')+'</div>')+'<div class=row><small>'+fmt(x+y+(b?.a||0))+'</small><details><summary>결과 기준</summary>'+M[i][6]+'</details></div></article>'}
 function render(){
-let list=Object.keys(B),closed=all().filter(b=>b.p!=null),pending=all().filter(b=>b.p==null).reduce((v,b)=>v+b.a,0),net=cash()+pending-25000
-let wallet='<article class=row>보유 MQP<b>'+fmt(cash())+'</b></article>'
+let list=Object.keys(B)
+let wallet='<article class=row>데모 잔액<b id=available>'+fmt(cash())+'</b></article>'
 let h=''
-if(!page)h='<div class="banner row"><div><h2>나는 Q Prediction의<br>오퍼레이터 <strong>큐아</strong>야!</h2>오늘의 예측을 살펴보자!</div>'+art(0)+'</div>'+wallet+'<div class=row>'+cats.map((v,i)=>'<button class="cat '+(cat===i?'active':'')+'" onclick="cat='+i+';render()">'+art(i)+v+'</button>').join('')+'</div>'+(M.map((m,i)=>!B[i]&&(!cat||m[0]===cat)?card(i):'').join('')||'<article>새 마켓이 없어요.</article>')
-if(page===1)h='<h2>포트폴리오</h2>'+wallet+'<article>진행 중 '+fmt(pending)+'<p>정산 순손익 '+fmt(net)+' · 적중률 '+(closed.length?Math.round(100*closed.filter(b=>b.p).length/closed.length)+'%':'—')+'</p></article><div class=row>'+['진행 중','정산 완료'].map((v,i)=>'<button class="'+(tab===i?'on':'')+'" onclick="tab='+i+';render()">'+v+'</button>').join('')+'</div>'+(list.filter(i=>(B[i].p!=null)===!!tab).map(card).join('')||'<article>아직 내역이 없어요.</article>')
+if(!page)h='<div class="banner row"><div><h2>나는 Q Prediction의<br>오퍼레이터 <strong>큐아</strong>야!</h2>오늘의 예측을 살펴보자!</div>'+art(0)+'</div>'+wallet+'<div class=row>'+cats.map((v,i)=>'<button class="cat '+(cat===i?'active':'')+'" onclick="cat='+i+';render()">'+art(i)+v+'</button>').join('')+'</div>'+(!cat||cat===1?'<div id="real"></div>':'')+(cat===1?'':M.map((m,i)=>m[0]!==1&&!B[i]&&(!cat||m[0]===cat)?card(i):'').join('')||'<article>새 데모 마켓이 없어요.</article>')
+if(page===1)h='<h2>포트폴리오</h2>'+wallet+'<div id="real"></div>'
 if(page===3)h='<h2>적중률 랭킹 · 데모</h2><button onclick="period=1-period;render()">'+(period?'월간':'주간')+' ↔</button>'+['민트','카이','루나','모카'].map((n,i)=>'<article>'+(i+1)+'위　'+n+'　'+(90-i*5-period*3)+'%</article>').join('')
-if(page===4)h='<h2>MY</h2>'+wallet+'<article>참여 누계 '+fmt(used())+'<p>남은 데모 한도 '+fmt(2000-used())+'</p>'+list.map(i=>'<p>'+cats[M[i][0]]+' · '+side(B[i].s)+' −'+fmt(B[i].a)+' / 지급 '+fmt(B[i].p||0)+'</p>').join('')+'</article><p>실제 MQP와 연결되지 않은 데모예요.</p><button onclick="if(confirm(\'데모 기록을 모두 초기화할까요?\')){B={};save()}">데모 초기화</button>'
-$('main').innerHTML=h
+if(page===4)h='<h2>MY</h2>'+wallet+'<article>일반 데모 참여 누계 '+fmt(used())+'<p>일반 데모 남은 한도 '+fmt(2000-used())+'</p>'+list.map(i=>'<p>'+cats[M[i][0]]+' · '+side(B[i].s)+' −'+fmt(B[i].a)+' / 지급 '+fmt(B[i].p||0)+'</p>').join('')+'</article><p>실제 MQP와 연결되지 않은 데모예요.</p><button onclick="if(confirm(\'데모 기록을 모두 초기화할까요?\')){B={};Live.reset();save()}">데모 초기화</button>'
+$('main').innerHTML=h;Live.paint()
 $('nav').innerHTML=['홈','포트폴리오','큐아 AI','랭킹','마이페이지'].map((v,i)=>'<button class="'+(i===page||i===2?'active':'')+'" onclick="go('+i+')"><b>'+menu[i]+'</b>'+v+'</button>').join('')}
 function show(i,n,text,h){pop.innerHTML='<div class=row><b>'+cats[M[i][0]]+'</b><button style="flex:none" onclick="pop.close()">✕</button></div>'+art(n)+'<div class=say>'+text+'</div><h2>'+M[i][1]+'</h2>'+h;pop.showModal();pop.scrollTop=0}
 function join(i,s,a=50){
@@ -112,6 +136,6 @@ function completed(){
  pop.scrollTop=0
 }
 function settle(i){let b=B[i];if(b.p!=null)return;b.p=b.s===M[i][4]?pay(i,b.s,b.a):0;tab=1;save();show(i,b.p?2:3,b.p?'예측이 딱 맞았어! 축하해 ✨':'이번엔 아쉽네. 틀려도 괜찮아!','지급 '+fmt(b.p)+' · 순손익 '+fmt(b.p-b.a)+'<button class=primary onclick="pop.close()">정산 내역 보기</button>')}
-render()
 </script>
-<link rel="stylesheet" href="chat.css?v=8"><script src="qa.js?v=8"></script></html>
+<script src="markets.js?v=12"></script><script>render()</script>
+<link rel="stylesheet" href="chat.css?v=12"><script src="qa.js?v=12"></script></html>
