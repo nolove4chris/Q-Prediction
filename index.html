@@ -1,0 +1,131 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Q Predict</title>
+<style>
+*{box-sizing:border-box}body{max-width:490px;margin:auto;background:#eef5ff;color:#132850;font:15px/1.5 system-ui;letter-spacing:-.4px;padding:15px 14px 105px}
+header,.row,nav,form{display:flex;align-items:center;gap:6px;justify-content:space-between}header{font-size:24px;font-weight:850}small,p{font-size:13px;color:#546b89}
+article,.banner{background:white;border-radius:21px;margin:14px 0;padding:17px;box-shadow:0 5px 20px #2459a60d}
+button,input,a{font:inherit;padding:12px 6px;border:none;background:white;color:inherit;border-radius:14px;font-weight:650;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.45}input{padding:14px;background:#eef5ff;width:100%;min-width:0;font-size:17px}.row button,nav button{flex:1;font-size:14px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,490px);background:white;padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px #23488510;gap:0}
+nav button{font-size:12px;padding:5px 0}nav b{font-size:21px;display:block}.on,.primary{color:white;background:#095cea}.primary{width:100%;margin-top:10px}.active{color:#0759de}
+.banner{background:linear-gradient(120deg,#def0ff,white);padding:4px 10px 4px 19px}
+.art{display:block;margin:auto;width:95%;aspect-ratio:1;background:url(qua.png) var(--x) 58%/400% auto;mix-blend-mode:multiply}
+.banner .art{width:36%;margin:0}.cat{padding:5px 2px;border:2px solid transparent}.cat.active{border-color:#1966ee}
+h2{font-size:20px;word-break:keep-all}.yes{background:#dff9f7;color:#007870}.no{background:#ffefee;color:#bd3c3b}
+.bar{height:9px;margin:7px 0 14px;border-radius:6px;background:linear-gradient(90deg,#25cbba var(--pct),#ff8176 var(--pct))}
+dialog{width:min(100%,490px);max-width:none;margin:auto auto 0;border:0;border-radius:25px 25px 0 0;color:inherit;padding:16px;max-height:97dvh}dialog::backdrop{background:#11234388}
+dialog .art{width:min(21dvh,180px);aspect-ratio:.84;background-position:var(--x) 97%}
+.say{background:#e9f4ff;border-radius:16px;padding:11px;text-align:center;font-weight:bold}
+dialog .row{margin:7px 0}
+#ai{height:100dvh;max-height:100dvh;border-radius:0;background:#edf6ff;padding:0}
+#ai[open]{display:flex;flex-direction:column}#ai header,form{padding:10px;background:white;flex:none}#ai header{font-size:19px}
+.scene{overflow:hidden;max-height:42dvh;flex:none}.stage,.stage span{background:url(qua.png) left top/200% auto;aspect-ratio:627/542;position:relative}
+.stage span{position:absolute;inset:0;background-position:right top;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+.eye{clip-path:ellipse(9% 7% at 66% 24%);animation:blink 5s steps(1) infinite}
+
+.leftKeys{clip-path:polygon(25% 71%,39% 66%,44% 70%,43% 83%,25% 83%);animation:leftType 5s steps(1) infinite}
+.rightKeys{clip-path:polygon(44% 70%,57% 68%,64% 74%,64% 85%,44% 85%);animation:rightType 5s steps(1) infinite}
+.busy .leftKeys{animation:fastLeft 1.8s steps(1) infinite}
+.busy .rightKeys{animation:fastRight 1.8s steps(1) infinite}
+@keyframes leftType{0%,10%,19%,63%,100%{opacity:0}7%,16%,60%{opacity:1}}
+@keyframes rightType{0%,14%,23%,59%,68%,100%{opacity:0}11%,20%,56%,65%{opacity:1}}
+@keyframes fastLeft{0%,8%,33%,57%,86%,100%{opacity:0}1%,25%,50%,79%{opacity:1}}
+@keyframes fastRight{0%,20%,46%,72%,96%,100%{opacity:0}12%,39%,65%,90%{opacity:1}}
+.stage:after{content:'';position:absolute;inset:0;clip-path:polygon(0 10%,40% 21%,38% 45%,0 40%);background:repeating-linear-gradient(#00ecff66 0 1px,transparent 1px 4px);animation:blink 3s steps(1) infinite}
+@keyframes blink{0%,32%,100%{opacity:0}29%{opacity:1}}
+}
+#log{padding:12px;overflow:auto;flex:1}#log article{white-space:pre-wrap;overflow-wrap:anywhere}#log a{display:block;color:#1057ac;font-size:14px}form button{background:#065ce6;color:white;padding:12px 18px}
+
+nav{border-top:1px solid #dbe7f8;box-shadow:0 -6px 24px #1638740c}
+nav button{--wash:#eff4fc;--accent:#7996c1;color:#556c90;font-size:clamp(11px,3vw,13px);white-space:nowrap;position:relative}
+nav button.active{--wash:#d7eaff;--accent:#138ff4;color:#095ee6;font-weight:800}
+nav b{display:grid;place-items:center;height:32px;margin-bottom:3px}
+.orb{position:absolute;left:50%;transform:translateX(-50%);top:-27px;width:62px;height:62px;background:linear-gradient(140deg,#62ede6,#3372ff);padding:3px;border:3px solid white;box-shadow:0 4px 12px #124fbe40;border-radius:50%}
+.orb .art{background-color:white;background-size:480%;background-position:1% 56%;width:100%;border-radius:50%;mix-blend-mode:normal}
+.badge{display:flex;align-items:center;gap:7px}
+.banner{background:radial-gradient(circle at 80% 50%,white 12%,transparent 46%),linear-gradient(125deg,#cce5ff,#effcff 65%,#b5f6ff);color:#35557e;font-size:clamp(12px,3.5vw,15px)}
+.banner h2{font-weight:800;color:#122d56;font-size:clamp(16px,4.6vw,22px);line-height:1.38;margin:0 0 6px}
+.banner strong{color:#0764e4}
+@media(max-width:350px){.banner{padding-left:11px}.orb{width:56px;height:56px;top:-20px}}
+#pop:has(.receipt){margin:auto;width:min(92%,390px);border-radius:26px;background:linear-gradient(#def6ff,white 60%)}
+.receipt{text-align:center;word-break:keep-all}
+.receipt img{display:block;margin:auto;width:min(29dvh,220px)}
+.receipt strong{font-size:21px;color:#095ce9}
+.receipt .primary{margin:16px 0 3px}
+</style>
+<header><span><svg width="30" height="31" viewBox="0 0 34 34" style="vertical-align:middle"><path d="M16 30 4 22V10L17 4 30 12V24" stroke="#26c1d3" fill="none" stroke-width="7"/><path d="M6 9L17 4 25 9M14 17L30 26M10 24L22 32" stroke="#084aa7" stroke-width="6" fill="none"/></svg> Q Predict</span><small>DEMO</small></header>
+<main></main><nav></nav><dialog id="pop"></dialog>
+<dialog id="ai"><header><button onclick="ai.close()">‹ 뒤로</button>큐아 AI<button onclick="welcome()">새 대화</button></header><div class="scene"><div class="stage"><span class="eye"></span><span class="leftKeys"></span><span class="rightKeys"></span></div></div><div id="log"></div><form><input placeholder="큐아에게 물어보기" required maxlength="220"><button>↑</button></form></dialog>
+<script>
+const $=s=>document.querySelector(s),pop=$('#pop'),ai=$('#ai'),log=$('#log'),fmt=n=>n.toLocaleString('ko-KR')+' MQP',art=i=>'<span class="art" style="--x:'+i*100/3+'%"></span>'
+const cats=['전체','크립토','스포츠','이벤트'],M=[[1,'오늘 비트코인 종가는 10만 달러 이상일까요?',60000,40000,0,'오늘 18:00','UTC 기준 BTC/USDT 일봉 종가'],[2,'한국이 내일 일본과의 축구 경기에서 승리할까요?',31500,18500,1,'내일 20:00','정규 시간 기준'],[3,'내일 서울의 최고 기온이 25도를 넘을까요?',8400,11600,0,'오늘 23:00','서울 관측소 일 최고 기온'],[1,'이번 주 이더리움은 양봉으로 마감할까요?',12500,12500,1,'일요일 19:00','UTC 기준 ETH/USDT 주봉']]
+let page=0,cat=0,tab=0,B={},period=0
+try{B=JSON.parse(localStorage.quaRestore||'{}')}catch{}
+const all=()=>Object.values(B),used=()=>all().reduce((v,b)=>v+b.a,0),cash=()=>25000-used()+all().reduce((v,b)=>v+(b.p||0),0),side=s=>s?'NO':'YES'
+function pay(i,s,a){return a+Math.floor(9*a*M[i][3-s]/(10*(M[i][2+s]+a)))}
+function save(){try{localStorage.quaRestore=JSON.stringify(B)}catch{}pop.close();render()}
+function go(n){if(n===2){ai.showModal();return}page=n;tab=0;render();scrollTo(0,0)}
+
+function glyph(body,size=28){
+ return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+body+'</svg>'
+}
+const menu=[
+ glyph('<path fill="var(--wash)" d="M4 14Q4 12 6 11L14 4Q16 2 18 4L27 12Q28 13 28 16L27 25Q27 28 24 28H8Q5 28 5 25Z"/><path d="M12 27V21a4 4 0 018 0v6"/><path stroke="var(--accent)" d="M14 12h4"/>'),
+ glyph('<rect x="3" y="5" width="26" height="23" rx="6" fill="var(--wash)"/><path d="M9 22v-4m7 4v-8m7 8V10" stroke-width="3.3" stroke="var(--accent)"/>'),
+ '<span class="orb">'+art(0)+'</span>',
+ glyph('<path d="M9 8H3q0 10 9 10M23 8h6q0 10-9 10M16 21v5m-6 2h12"/><path fill="var(--wash)" d="M8 5Q16 3 24 5V11C24 25 8 25 8 11Z"/><path stroke="none" fill="#ffa71b" d="m16 7 1.7 3.2 3.5.6-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.5-.6Z"/>'),
+ glyph('<circle cx="16" cy="10" r="6.4" fill="var(--wash)"/><path fill="var(--wash)" d="M5 26c0-10 22-10 22 0q0 2-3 2H8q-3 0-3-2Z"/><path d="M14 11q2 2 4 0" stroke="var(--accent)" stroke-width="1.6"/>')]
+function badge(i){
+ const coin=i===3?'<path fill="#7860ed" d="M16 1 27 16 16 31 5 16Z"/><path fill="#c4baff" d="M16 1V19L5 16ZM16 31V22L27 16Z"/><path stroke="white" d="m5 16 11 5 11-5"/>':'<circle cx="16" cy="16" r="15" fill="#ff941b"/><circle cx="16" cy="16" r="12" stroke="#ffd675" stroke-width="1.5"/><g transform="rotate(14 16 16)" stroke="white"><path d="M11 9h7c6 0 6 7 0 7h-5 6c6 0 6 7 0 7h-8m2-14v14m2-17v3m3-3v3m-3 14v3m3-3v3"/></g>'
+ const ball='<circle cx="16" cy="16" r="14" fill="#e8f7ff" stroke="#253e68"/><path fill="#21375b" d="m16 10 6 4-2 7h-8l-2-7ZM11 4l5 2 5-2-5-2ZM3 11l4 3-2 6-3-1ZM29 11l-4 3 2 6 3-1ZM7 26l6-1 3 5ZM25 26l-6-1-3 5Z"/><path stroke="#4a6289" stroke-width="1.3" d="M16 5v6M6 14h5m10 0h5M12 20l-1 6m9-6 1 6"/>'
+ const sun='<path stroke="#ffad22" stroke-width="3" d="M16 2v2m0 24v2M2 16h2m24 0h2M6 6l2 2m16 16 2 2M6 26l2-2M24 8l2-2"/><circle cx="16" cy="16" r="9" fill="#ffcf48"/><path stroke="#864319" d="M12 15v1m8-1v1m-6 3q2 2 4 0"/>'
+ return glyph('<g stroke="none">'+(i===1?ball:i===2?sun:coin)+'</g>',27)
+}
+function card(i){
+let [c,q,x,y,r,t]=M[i],b=B[i],p=Math.round(x*100/(x+y))
+return '<article><div class=row><b class=badge>'+badge(+i)+cats[c]+'</b><small>'+(b?.p!=null?'정산 완료':t+' 마감')+'</small></div><h2>'+q+'</h2>'+
+(b?'<b>'+side(b.s)+' · '+fmt(b.a)+'</b>'+(b.p!=null?'<p>결과 '+side(r)+' · '+(b.p?'적중':'미적중')+' · 지급 '+fmt(b.p)+'</p>':'<p>적중 시 예상 수령 '+fmt(pay(i,b.s,b.a))+'</p><button onclick="join('+i+','+b.s+')">같은 방향으로 추가 참여</button><button class=primary onclick="settle('+i+')">데모 결과 확인</button>'):
+'<small>참여 금액 비율</small><div class=bar style="--pct:'+p+'%"></div><div class=row>'+[0,1].map(s=>'<button class="'+(s?'no':'yes')+'" onclick="join('+i+','+s+')">'+side(s)+' '+(s?100-p:p)+'%<br>예상 '+(1+.9*M[i][3-s]/M[i][2+s]).toFixed(2)+'배</button>').join('')+'</div>')+'<div class=row><small>'+fmt(x+y+(b?.a||0))+'</small><details><summary>결과 기준</summary>'+M[i][6]+'</details></div></article>'}
+function render(){
+let list=Object.keys(B),closed=all().filter(b=>b.p!=null),pending=all().filter(b=>b.p==null).reduce((v,b)=>v+b.a,0),net=cash()+pending-25000
+let wallet='<article class=row>보유 MQP<b>'+fmt(cash())+'</b></article>'
+let h=''
+if(!page)h='<div class="banner row"><div><h2>나는 Q Prediction의<br>오퍼레이터 <strong>큐아</strong>야!</h2>오늘의 예측을 살펴보자!</div>'+art(0)+'</div>'+wallet+'<div class=row>'+cats.map((v,i)=>'<button class="cat '+(cat===i?'active':'')+'" onclick="cat='+i+';render()">'+art(i)+v+'</button>').join('')+'</div>'+(M.map((m,i)=>!B[i]&&(!cat||m[0]===cat)?card(i):'').join('')||'<article>새 마켓이 없어요.</article>')
+if(page===1)h='<h2>포트폴리오</h2>'+wallet+'<article>진행 중 '+fmt(pending)+'<p>정산 순손익 '+fmt(net)+' · 적중률 '+(closed.length?Math.round(100*closed.filter(b=>b.p).length/closed.length)+'%':'—')+'</p></article><div class=row>'+['진행 중','정산 완료'].map((v,i)=>'<button class="'+(tab===i?'on':'')+'" onclick="tab='+i+';render()">'+v+'</button>').join('')+'</div>'+(list.filter(i=>(B[i].p!=null)===!!tab).map(card).join('')||'<article>아직 내역이 없어요.</article>')
+if(page===3)h='<h2>적중률 랭킹 · 데모</h2><button onclick="period=1-period;render()">'+(period?'월간':'주간')+' ↔</button>'+['민트','카이','루나','모카'].map((n,i)=>'<article>'+(i+1)+'위　'+n+'　'+(90-i*5-period*3)+'%</article>').join('')
+if(page===4)h='<h2>MY</h2>'+wallet+'<article>참여 누계 '+fmt(used())+'<p>남은 데모 한도 '+fmt(2000-used())+'</p>'+list.map(i=>'<p>'+cats[M[i][0]]+' · '+side(B[i].s)+' −'+fmt(B[i].a)+' / 지급 '+fmt(B[i].p||0)+'</p>').join('')+'</article><p>실제 MQP와 연결되지 않은 데모예요.</p><button onclick="if(confirm(\'데모 기록을 모두 초기화할까요?\')){B={};save()}">데모 초기화</button>'
+$('main').innerHTML=h
+$('nav').innerHTML=['홈','포트폴리오','큐아 AI','랭킹','마이페이지'].map((v,i)=>'<button class="'+(i===page||i===2?'active':'')+'" onclick="go('+i+')"><b>'+menu[i]+'</b>'+v+'</button>').join('')}
+function show(i,n,text,h){pop.innerHTML='<div class=row><b>'+cats[M[i][0]]+'</b><button style="flex:none" onclick="pop.close()">✕</button></div>'+art(n)+'<div class=say>'+text+'</div><h2>'+M[i][1]+'</h2>'+h;pop.showModal();pop.scrollTop=0}
+function join(i,s,a=50){
+let prev=B[i]?.a||0,max=Math.min(1000-prev,2000-used(),cash())
+if(max<10)return alert('데모 한도에 도달했어요.')
+show(i,0,'어떻게 배팅할거야?',side(s)+' · 최대 '+fmt(max)+'<input type=number inputmode=numeric value="'+Math.min(a,max)+'"><div class=row>'+[10,50,100,500].map(v=>'<button>'+v+'</button>').join('')+'</div><div id=est></div><p>적중 수익 수수료 10% 반영 · 미적중 시 전액 손실</p><button class=primary>금액 확인</button>')
+let input=$('#pop input'),btn=$('#pop .primary')
+function update(){a=+input.value;btn.disabled=a<10||a>max||!Number.isInteger(a);$('#est').textContent=btn.disabled?'10~'+max+' 정수 입력':'적중 시 총 예상 수령 '+fmt(pay(i,s,a+prev));pop.querySelectorAll('input+.row button').forEach(b=>b.classList.toggle('on',+b.textContent===a))}
+pop.querySelectorAll('input+.row button').forEach(b=>b.onclick=()=>{input.value=b.textContent;update()});input.oninput=update;update()
+btn.onclick=()=>{show(i,1,'진짜 이만큼으로 할거지?',side(s)+' · 이번 참여 '+fmt(a)+'<p>총 참여 '+fmt(a+prev)+' · 남을 잔액 '+fmt(cash()-a)+'</p>예상 수령 '+fmt(pay(i,s,a+prev))+'<p>확정 후 취소 불가 · 마감 시 배당 확정</p><button id=edit>금액 수정</button><button class=primary>참여 확정</button>')
+$('#edit').onclick=()=>join(i,s,a);$('#pop .primary').onclick=()=>{B[i]={a:a+prev,s};save();completed()}}}
+function completed(){
+ pop.innerHTML='<div class="receipt"><img src="complete.png" alt="체크 표시를 들고 윙크하는 큐아"><div class="say"><strong>베팅 완료!</strong><br>포트폴리오 메뉴에서 진행 상황을 확인해 봐.</div><button class="primary" onclick="pop.close();go(1)">포트폴리오 보기</button><button onclick="pop.close()">닫기</button></div>'
+ pop.showModal()
+ pop.scrollTop=0
+}
+function settle(i){let b=B[i];if(b.p!=null)return;b.p=b.s===M[i][4]?pay(i,b.s,b.a):0;tab=1;save();show(i,b.p?2:3,b.p?'예측이 딱 맞았어! 축하해 ✨':'이번엔 아쉽네. 틀려도 괜찮아!','지급 '+fmt(b.p)+' · 순손익 '+fmt(b.p-b.a)+'<button class=primary onclick="pop.close()">정산 내역 보기</button>')}
+render()
+</script>
+<script>
+function welcome(){log.innerHTML='<article>안녕, 큐아야! 시세와 뉴스 검색을 도와줄게. 질문은 외부 조회에 쓰여. 개인정보는 빼줘.</article>';for(let q of ['오늘 비트코인 시세는?','한일전 축구','경제 뉴스']){let b=document.createElement('button');b.textContent=q;b.onclick=()=>ask(q);log.append(b)}}
+welcome()
+$('form').onsubmit=e=>{e.preventDefault();ask($('form input').value)}
+async function ask(q){
+ let el=document.createElement('article');el.textContent=q+' · 검색 중';log.append(el);log.scrollTop=log.scrollHeight;ai.classList.add('busy');$('form').reset()
+ try{
+ let coin=/BTC|비트/i.test(q)?'BTC':/ETH|이더/i.test(q)?'ETH':''
+ let url='https://news.google.com/search?hl=ko&gl=KR&ceid=KR:ko&q='+encodeURIComponent(q)
+ if(coin){url='https://api.upbit.com/v1/ticker?markets=KRW-'+coin;let [d]=await(await fetch(url)).json();el.textContent=coin+' · '+d.trade_price.toLocaleString()+'원\n전일 대비 '+(d.signed_change_rate*100).toFixed(2)+'%\n고가 '+d.high_price+' · 저가 '+d.low_price+'\n24시간 거래량 '+Math.round(d.acc_trade_volume_24h)+' '+coin+'\n'+new Date(d.trade_timestamp).toLocaleString();url='https://upbit.com/exchange?code=CRIX.UPBIT.KRW-'+coin}
+ else if(location.protocol==='file:'){el.textContent='기사 검색은 아래 링크에서 확인해 줘.'}
+ else{let data=await(await fetch('/ask?q='+encodeURIComponent(q))).json();el.textContent=q+' · 검색 결과';for(let [name,href] of data){let a=document.createElement('a');a.href=href;a.textContent=name;a.target='_blank';el.append(a)}}
+ let a=document.createElement('a');a.href=url;a.target='_blank';a.textContent=coin?'업비트 ↗':'Google 뉴스 ↗';el.append(a)
+ }catch{el.textContent='지금은 조회할 수 없어. 인터넷 연결을 확인해 줘.'}finally{ai.classList.remove('busy');log.scrollTop=log.scrollHeight}}
+</script></html>
