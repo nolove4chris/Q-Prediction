@@ -316,12 +316,12 @@ function welcome(){
  log.append(create('h3',(memory.nick?memory.nick+', ':'')+greet),create('small','사전 문답 · 업비트 시세 · 계산기'))
  grid()
  log.append(create('h3','추천 질문'))
- list(['비트 얼마야?','오늘 상승률 1위 코인은?','RSI가 뭐야?','큐아야 셀카 찍자','100만원으로 이더리움 몇 개'])
+ list(['비트 얼마야?','한일전 예상','내 MQP','참여 방법'])
  if(memory.history.length)log.append(create('h3','지난 질문'),button(memory.history[0],()=>ask(memory.history[0]),'question'))
 }
 function grid(){
  const div=create('div','','groups')
- groups.forEach((v,i)=>{let b=button(v,()=>qaMenu(i));b.prepend(face(i));div.append(b)})
+ ;[0,1,4,5].forEach(i=>{let b=button(groups[i],()=>qaMenu(i));b.prepend(face(i));div.append(b)})
  log.append(div)
 }
 function list(arr){
